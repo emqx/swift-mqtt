@@ -128,7 +128,11 @@ extension Client:MQTTDelegate{
     }
 }
 
-let id = Identity(UUID().uuidString,username:"test",password:"test")
+// broker.emqx.io gives each username its own topic space. Use this
+// username in every client that should exchange messages with this one.
+let username = String(format: "emqx-%016llx", UInt64.random(in: .min ... .max))
+print("Username: \(username)")
+let id = Identity(UUID().uuidString,username:username,password:"test")
 client.open(id)
 client.close()
 client.subscribe(to:"topic")
