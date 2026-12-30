@@ -61,8 +61,13 @@ class Observer{
 }
 class Client:MQTTClient.V5,@unchecked Sendable{
     let observer = Observer()
-    let id:Identity = .init("test_test_id",password: "eyJhbGciOiJIUzI1NiJ9x57EFrgc29tksv7MJCiwD2988jzeHUenbV9LvCDogQ")
+    let id:Identity
     init() {
+        // broker.emqx.io gives each username its own topic space. Use this
+        // username in every client that should exchange messages with this one.
+        let username = String(format: "emqx-%016llx", UInt64.random(in: .min ... .max))
+        print("Username: \(username)")
+        self.id = .init("test_test_id",username: username,password: "eyJhbGciOiJIUzI1NiJ9x57EFrgc29tksv7MJCiwD2988jzeHUenbV9LvCDogQ")
         super.init(.tcp(host: "broker.emqx.io"))
         MQTT.Logger.level = .debug
         self.config.keepAlive = 60
