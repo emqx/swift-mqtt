@@ -8,8 +8,11 @@ struct TestSafely:Sendable{
 }
 final class mqttTests: XCTestCase {
     @Safely var t:TestSafely = .init(a: 0, b: "")
+    // broker.emqx.io gives each username its own topic space, with a limit of
+    // clients per username. A shared username such as "test" can be full.
     var id:Identity{
-        Identity("swift-mqtt-\(UInt.random(in:1..<10000))",username: "test",password: "test")
+        let username = String(format: "emqx-%016llx", UInt64.random(in: .min ... .max))
+        return Identity("swift-mqtt-\(UInt.random(in:1..<10000))",username: username,password: "test")
     }
     func testTCP() async throws{
        try await useEndpoint(.tcp(host: "broker.emqx.io"))
